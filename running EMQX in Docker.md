@@ -84,4 +84,72 @@ You should see the message appear 🎉
 
 ---
 
-👉 Do you want me to also add **Docker Compose setup** for EMQX + MongoDB together (so you can run the whole stack with one command)?
+Great question 👍 — by default, if your server restarts, Docker containers **don’t auto-start** unless you tell them to.
+
+For your **EMQX container**, you just need to enable a restart policy when you run it.
+
+---
+
+### 🔹 Option 1: Add restart policy when running
+
+```bash
+sudo docker run -d --name emqx \
+  --restart=always \
+  -p 1883:1883 \
+  -p 8883:8883 \
+  -p 8083:8083 \
+  -p 8084:8084 \
+  -p 18083:18083 \
+  emqx/emqx:latest
+```
+
+👉 `--restart=always` means:
+
+* If EMQX crashes → Docker restarts it.
+* If the host reboots → Docker restarts it automatically.
+
+---
+
+### 🔹 Option 2: Update restart policy of existing container
+
+If you already have EMQX running:
+
+```bash
+sudo docker update --restart=always emqx
+```
+
+---
+
+### 🔹 Option 3: Use Docker Compose
+
+If you define EMQX in a `docker-compose.yml`:
+
+```yaml
+version: "3.8"
+
+services:
+  emqx:
+    image: emqx/emqx:latest
+    container_name: emqx
+    restart: always
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+      - "8083:8083"
+      - "8084:8084"
+      - "18083:18083"
+```
+
+Then simply run:
+
+```bash
+docker compose up -d
+```
+
+Docker Compose will also ensure it restarts after reboot.
+
+---
+
+⚡ Recommendation: If you plan to add MongoDB, Spring Boot, Grafana etc., **Docker Compose** is the cleanest way to manage them as a stack.
+
+👉 Do you want me to write a **full docker-compose.yml** for EMQX + MongoDB (and maybe future Spring Boot app)?
